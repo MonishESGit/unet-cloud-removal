@@ -1,0 +1,72 @@
+# AllClear Cloud Removal - Configuration
+# Paths (override in Colab: set data_root to your mount or upload path)
+
+paths:
+  data_root: "allclear_subset"          # root folder containing roiXXX/2022_M/s2_toa, s1
+  metadata_json: "allclear_test_metadata.json"
+  output_dir: "output"                  # all outputs: checkpoints, logs, plots, reports
+  checkpoint_dir: "output/checkpoints"
+  best_model_path: "output/best_model.pt"
+  log_dir: "output/logs"
+
+# Dataset
+dataset:
+  # Band counts (set to null to auto-detect from first TIF)
+  s2_bands: 13                          # Sentinel-2 typical 13 bands
+  s1_bands: 2                           # VV, VH
+  max_s2_dates: 5                       # max number of S2 dates to stack (pad or sample)
+  max_s1_dates: 2                       # max S1 dates
+  crop_size: 256                        # spatial crop (H, W) for training
+  train_split: 0.7                       # fraction for train
+  val_split: 0.15                       # fraction for val
+  test_split: 0.15                      # fraction for test
+  seed: 42
+  # Metadata path prefix to replace with data_root (original dataset paths)
+  metadata_path_prefix: "/scratch/allclear/dataset_v3/dataset_30k_v4"
+
+# Model - U-Net (tuned for maximum accuracy: deeper, more features)
+model:
+  name: "unet"
+  in_channels: null                     # set from dataset: s2_bands*max_s2_dates + s1_bands*max_s1_dates
+  out_channels: null                    # set from dataset: s2_bands (same as target optical)
+  features: [64, 128, 256, 512, 512]    # encoder channel progression (5 levels)
+  use_attention: true                    # attention gates in decoder
+  dropout: 0.2
+  normalization: "batch"                # batch | instance | group
+
+# Training
+training:
+  batch_size: 8
+  epochs: 200
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-5
+  scheduler: "cosine"                   # cosine | plateau | step | none
+  min_lr: 1.0e-6
+  # Early stopping
+  early_stopping_patience: 25
+  early_stopping_metric: "val_loss"     # val_loss | val_psnr
+  early_stopping_mode: "min"            # min for loss, max for PSNR
+  # Checkpointing
+  save_every_n_epochs: 5
+  save_best: true
+  # Gradient
+  gradient_clip_norm: 1.0
+
+# Evaluation (metrics and reporting)
+evaluation:
+  metrics: ["psnr", "ssim", "mae", "rmse"]
+  num_visualization_samples: 16          # number of samples for truth/pred/diff subplots
+  plot_dpi: 150
+
+# Weights & Biases
+wandb:
+  project: "allclear-cloud-removal"
+  entity: null                          # your username/team
+  name: null                            # run name (optional, auto if null)
+  log_interval: 10                     # log training loss every N batches
+
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+  file: "output/logs/train.log"

@@ -1,0 +1,55 @@
+# Datasets and data (download separately)
+allclear_dataset/
+allclear_subset/
+allclear_*/
+*.zip
+*.tif
+*.tiff
+
+# Papers / large docs
+*.pdf
+
+# Metadata (large; get from AllClear)
+allclear_test_metadata.json
+
+# Generated output
+output/
+*.pt
+*.pth
+*.ckpt
+loss_history.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+.venv/
+env/
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# IDE / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs (generated)
+*.log
+logs/
+
+# Weights & Biases
+wandb/
+
+# Env
+.env
+.env.local

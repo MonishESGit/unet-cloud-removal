@@ -1,0 +1,9 @@
+torch>=2.0
+torchvision
+numpy
+pyyaml
+rasterio
+matplotlib
+tqdm
+wandb
+# optional for better SSIM: torchmetrics
