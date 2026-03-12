@@ -1,52 +1,55 @@
-# AllClear Cloud Removal — Notebooks (Google Colab)
+# AllClear Cloud Removal — Single Notebook (Colab)
+
+One notebook (**`run_all.ipynb`**) runs in a single Colab runtime. All logic is in **`src/`** and imported by the notebook (no multiple Colab files).
 
 ## Setup in Colab
 
-1. Upload your project folder (or clone) and ensure:
-   - `allclear_subset/` (or your dataset root) contains `roiXXX/YYYY_M/s2_toa/*.tif` and `s1/*.tif`
-   - `allclear_test_metadata.json` is in the project root
-   - `config.yaml` is in the project root
+1. Upload the repo (or clone) so that the project root contains:
+   - `run_all.ipynb`
+   - `config.yaml`
+   - `src/` (all Python modules)
+   - `allclear_test_metadata.json` (download from AllClear)
+   - Your data folder (e.g. `allclear_subset/`) with `roiXXX/YYYY_M/s2_toa/*.tif` and `s1/*.tif`
 
-2. Install dependencies (first cell in each notebook or run once):
+2. In **`run_all.ipynb`**, set **`DATA_ROOT`** in the “Paths and config” cell, e.g.:
+   - Local: `ROOT / "allclear_subset"`
+   - Colab + Drive: `Path("/content/drive/MyDrive/Cloud Removal/allclear_subset")`
+
+3. Run the first cell to install deps (once):
    ```bash
-   !pip install rasterio pyyaml wandb
+   !pip install -q rasterio pyyaml wandb torch torchvision
    ```
 
-3. Set `DATA_ROOT` in each notebook to your dataset path, e.g.:
-   - Local: `ROOT / "allclear_subset"`
-   - Drive: `Path("/content/drive/MyDrive/Cloud Removal/allclear_subset")`
+4. Run all cells in order. They do: config → splits → dataloaders → logging → model → training → validation metrics → evaluation → loss curves and comparison plots.
 
-## Notebook order
+## Notebook sections (all in one file)
 
-1. **01_config_and_dataloader.ipynb** — Load config, build train/val/test splits, create datasets and dataloaders. Writes `output/config_resolved.yaml` with channel counts.
-
-2. **02_training.ipynb** — Train U-Net with:
-   - Checkpoints every N epochs and `last.pt`
-   - Best model saved to `output/best_model.pt`
-   - Early stopping
-   - W&B: train/val loss (and optionally val PSNR/SSIM)
-   - Logging to `output/logs/train.log`
-   - Saves `output/loss_history.json` for plotting in 03
-
-3. **03_evaluation.ipynb** — Load best model, run on test and val:
-   - Writes `output/evaluation_report.txt`, `output/metrics_test.json`, `output/metrics_val.json`
-   - Plots `output/training_loss_curves.png` (if loss_history.json exists)
-   - Plots `output/comparison_truth_pred_diff.png` and `output/comparison_band*.png` (truth vs predicted vs diff)
+1. **Imports** — From `src`: config, dataset, model, train_utils, metrics, eval_utils.
+2. **Paths and config** — Load config, metadata, build train/val/test splits.
+3. **Datasets and dataloaders** — Create datasets, detect channels, update config, create loaders.
+4. **Logging and output dirs** — Create `output/`, `checkpoints/`, `logs/`, set up file + console logging.
+5. **Model, optimizer, W&B** — Build U-Net, criterion, optimizer, scheduler, early stopping, wandb.init.
+6. **Training loop** — Train/validate, checkpoint, best model, early stop, save loss_history.json.
+7. **Validation metrics** — Load best model, compute val PSNR/SSIM, log to wandb.
+8. **Evaluation** — Run on test and val, save evaluation_report.txt, metrics_test.json, metrics_val.json.
+9. **Plots** — Training loss curves, comparison_truth_pred_diff.png, comparison_band*.png.
 
 ## Config (`config.yaml`)
 
-- **paths**: `data_root`, `metadata_json`, `output_dir`, `checkpoint_dir`, `best_model_path`, `log_dir`
-- **dataset**: `crop_size`, `max_s2_dates`, `max_s1_dates`, `s2_bands`, `s1_bands`, split ratios, `metadata_path_prefix`
-- **model**: `features`, `use_attention`, `dropout`, `normalization` (in_channels/out_channels set from data in 01)
+- **paths**: `data_root`, `output_dir`, `checkpoint_dir`, `best_model_path`, `log_dir`
+- **dataset**: `crop_size`, `max_s2_dates`, `max_s1_dates`, splits, `metadata_path_prefix`
+- **model**: `features`, `use_attention`, `dropout` (in/out channels set from data in notebook)
 - **training**: `batch_size`, `epochs`, `learning_rate`, `early_stopping_patience`, `save_every_n_epochs`, `gradient_clip_norm`
-- **wandb**: `project`, `entity`, `name`, `log_interval`
+- **wandb**: `project`, `entity`, `log_interval`
 - **evaluation**: `num_visualization_samples`, `plot_dpi`
 
 ## Output directory layout
 
+All written under **`output/`**:
+
 ```
 output/
-  config_resolved.yaml
+  config_resolved.yaml   (if you save it; notebook keeps cfg in memory)
   best_model.pt
   loss_history.json
   evaluation_report.txt

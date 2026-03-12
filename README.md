@@ -4,25 +4,27 @@ U-Net–based cloud removal for the [AllClear](https://allclear.cs.cornell.edu/)
 
 ## Repo contents (code only)
 
-- **`config.yaml`** — Paths, dataset, model, training, wandb, evaluation
-- **`src/`** — Config loader, AllClear dataset, U-Net model, training/eval utilities, metrics
-- **`01_config_and_dataloader.ipynb`** — Build splits and dataloaders
-- **`02_training.ipynb`** — Train with checkpoints, early stopping, W&B
-- **`03_evaluation.ipynb`** — Evaluate and save reports/plots
-- **`requirements.txt`** — Python dependencies
-- **`README_NOTEBOOKS.md`** — Detailed notebook and Colab instructions
-- **`CLOUD_REMOVAL_OVERVIEW.md`** — Problem, dataset, and model overview
+- **`run_all.ipynb`** — **Single Colab notebook**: config → data → train → evaluate in one runtime. All logic is in `src/` (imported by the notebook).
+- **`config.yaml`** — Paths, dataset, model, training, wandb, evaluation.
+- **`src/`** — Helper code (no separate Colab files):
+  - `config.py` — Load YAML config.
+  - `dataset.py` — AllClear dataset and train/val/test splits.
+  - `model.py` — U-Net with optional attention.
+  - `train_utils.py` — Training loop, validation, checkpoints, early stopping.
+  - `metrics.py` — PSNR, SSIM, MAE, RMSE.
+  - `eval_utils.py` — Evaluation, reports, loss curves, comparison plots.
+- **`requirements.txt`** — Python dependencies.
+- **`README_NOTEBOOKS.md`** — Colab setup and config details.
+- **`CLOUD_REMOVAL_OVERVIEW.md`** — Problem, dataset, and model overview.
 
 ## Data (not in repo)
 
 Download separately:
 
 1. **Metadata** — [AllClear](https://allclear.cs.cornell.edu/): `allclear_test_metadata.json`. Place in project root.
-2. **Imagery** — AllClear test set or subset (e.g. `allclear_subset/` or `allclear_dataset/`) with structure:
-   - `roi<ID>/2022_<M>/s2_toa/*.tif`
-   - `roi<ID>/2022_<M>/s1/*.tif`
+2. **Imagery** — AllClear test set or subset (e.g. `allclear_subset/`) with `roi<ID>/2022_<M>/s2_toa/*.tif` and `s1/*.tif`.
 
-Set `paths.data_root` in `config.yaml` (or `DATA_ROOT` in the notebooks) to your data directory.
+Set **`DATA_ROOT`** in the first cells of `run_all.ipynb` to your data directory (e.g. Colab: `Path("/content/drive/MyDrive/.../allclear_subset")`).
 
 ## Setup
 
@@ -30,7 +32,7 @@ Set `paths.data_root` in `config.yaml` (or `DATA_ROOT` in the notebooks) to your
 pip install -r requirements.txt
 ```
 
-Then run the notebooks in order: **01** → **02** → **03**. See **README_NOTEBOOKS.md** for Colab and config details.
+Open **`run_all.ipynb`** in Colab (or locally), set `DATA_ROOT`, and run all cells. One notebook, one runtime; everything else is imported from `src/`. See **README_NOTEBOOKS.md** for config and output layout.
 
 ## License
 
